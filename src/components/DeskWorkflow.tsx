@@ -2,10 +2,12 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   CheckSquare,
   ChevronDown,
   ChevronUp,
+  Compass,
   FileCheck2,
   Headphones,
   Laptop,
@@ -25,7 +27,7 @@ import {
   QuoteProductOption,
   WorkflowStage,
 } from '../types/game';
-import { getPlatformStack } from '../data/floridaRegulations';
+import { getContractBlueprint, getPlatformStack } from '../data/floridaRegulations';
 import { SnesOfficeCanvas } from './SnesOfficeCanvas';
 import { snesAudio } from '../utils/sound';
 
@@ -55,6 +57,7 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
   onCompleteCase,
 }) => {
   const platform = useMemo(() => getPlatformStack(clientCase.productLine), [clientCase.productLine]);
+  const blueprint = useMemo(() => getContractBlueprint(clientCase.productLine), [clientCase.productLine]);
 
   const [stage, setStage] = useState<WorkflowStage>('INTAKE');
   const [askedIds, setAskedIds] = useState<string[]>([]);
@@ -66,6 +69,7 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
   const [mood, setMood] = useState<'neutral' | 'happy' | 'worried' | 'shocked'>('neutral');
   const [agentSpeaking, setAgentSpeaking] = useState(false);
   const [showFmoSupport, setShowFmoSupport] = useState<boolean>(false);
+  const [showBlueprint, setShowBlueprint] = useState<boolean>(false);
   const [mobileFactsOpen, setMobileFactsOpen] = useState<boolean>(false);
 
   // Stage 2: Compliance Gate state
@@ -468,6 +472,7 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
             <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-2">
               <div className="bg-[#0f1722]/95 border border-[#d9cbb8] px-2.5 py-1 text-xs font-mono-tabular font-semibold text-[#f4efe6] truncate">
                 {clientCase.name} · Age {clientCase.age} · {clientCase.productLine}
+                {clientCase.circumstanceTag ? ` · ${clientCase.circumstanceTag}` : ''}
               </div>
               <div className="bg-[#0f1722]/95 border border-[#59c3b4] px-2 py-1 text-xs font-mono-tabular font-semibold text-[#59c3b4] shrink-0">
                 {clientCase.difficulty}
@@ -627,17 +632,31 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              snesAudio.select();
-              setShowFmoSupport((prev) => !prev);
-            }}
-            className="bg-[#0f1722]/90 hover:bg-[#0f1722] text-[#f4efe6] border border-[#f4efe6] px-3 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer w-full sm:w-auto"
-          >
-            <Headphones className="w-3.5 h-3.5 text-[#e09f3e]" />
-            <span>{platform.fmoName} Case Support</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => {
+                snesAudio.select();
+                setShowBlueprint((prev) => !prev);
+              }}
+              className="bg-[#10383a] hover:bg-[#14474a] text-[#59c3b4] border border-[#59c3b4] px-3 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer flex-1 sm:flex-initial"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>{showBlueprint ? 'Hide Process Guide' : 'Contract Process Guide'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                snesAudio.select();
+                setShowFmoSupport((prev) => !prev);
+              }}
+              className="bg-[#0f1722]/90 hover:bg-[#0f1722] text-[#f4efe6] border border-[#f4efe6] px-3 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer flex-1 sm:flex-initial"
+            >
+              <Headphones className="w-3.5 h-3.5 text-[#e09f3e]" />
+              <span>{platform.fmoName} Case Support</span>
+            </button>
+          </div>
         </div>
 
         {/* Collapsible FMO Support Desk Drawer */}
@@ -645,6 +664,45 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
           <div className="bg-[#fffbeb] border-b border-[#d97706] px-3.5 sm:px-4 py-3 text-xs text-[#1b2530] space-y-1">
             <div className="font-bold text-[#92400e]">{platform.fmoSupportTitle}</div>
             <p className="leading-relaxed">{platform.fmoSupportSummary}</p>
+          </div>
+        )}
+
+        {/* Collapsible Step-by-Step Contract Process Blueprint */}
+        {showBlueprint && (
+          <div className="bg-[#102538] border-b-2 border-[#59c3b4] px-3.5 sm:px-4 py-3 text-xs text-[#f4efe6] space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-bold text-[#59c3b4] flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-[#e09f3e]" />
+                <span>{blueprint.headline}</span>
+              </div>
+              <span className="font-mono-tabular text-[11px] text-[#e09f3e]">
+                {blueprint.freeLookSummary}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {blueprint.steps.map((bStep, bIdx) => {
+                const currentIdx = STAGE_LABELS.findIndex((x) => x.key === stage);
+                const isCurrent = bIdx === currentIdx;
+                const isDone = bIdx < currentIdx;
+                return (
+                  <div
+                    key={bStep.stepNum}
+                    className={`p-2 border ${
+                      isCurrent
+                        ? 'bg-[#0d7a6f]/25 border-[#59c3b4]'
+                        : isDone
+                        ? 'bg-[#0f1722]/60 border-[#2a9d8f]/50'
+                        : 'bg-[#0f1722]/80 border-[#334155]'
+                    }`}
+                  >
+                    <div className="font-mono-tabular font-bold text-[#e09f3e]">
+                      {bStep.stepNum}. {bStep.title} {isCurrent ? '· NOW' : isDone ? '· DONE' : ''}
+                    </div>
+                    <p className="text-[#cbd5e1] mt-0.5 leading-snug">{bStep.detail}</p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -746,19 +804,33 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
                       type="button"
                       disabled={asked}
                       onClick={() => handleAskQuestion(q.id)}
-                      className={`w-full text-left p-3.5 border transition-colors flex items-start justify-between gap-3 ${
+                      className={`w-full text-left p-3.5 border transition-colors flex flex-col gap-2 ${
                         asked
                           ? 'bg-[#e6f4f1] border-[#0d7a6f] text-[#1b2530] cursor-default'
                           : 'bg-white border-[#cbbda8] hover:border-[#0d7a6f] text-[#1b2530] cursor-pointer'
                       }`}
                     >
-                      <div className="space-y-1">
-                        <div className="text-sm font-bold">{q.label}</div>
-                        <div className="text-xs text-[#334155]">“{q.questionText}”</div>
+                      <div className="flex items-start justify-between gap-3 w-full">
+                        <div className="space-y-1">
+                          <div className="text-sm font-bold">{q.label}</div>
+                          <div className="text-xs text-[#334155]">“{q.questionText}”</div>
+                        </div>
+                        <span className="font-mono-tabular text-xs font-bold shrink-0 text-[#0d7a6f]">
+                          {asked ? `STEP ${doneIdx + 1} OK` : 'ASK'}
+                        </span>
                       </div>
-                      <span className="font-mono-tabular text-xs font-bold shrink-0 text-[#0d7a6f]">
-                        {asked ? `STEP ${doneIdx + 1} OK` : 'ASK'}
-                      </span>
+                      {asked && (
+                        <div className="bg-white/85 border border-[#a7d7ce] p-2.5 text-xs space-y-1">
+                          <div className="text-[#065f46] font-semibold">
+                            Client Reply: “{q.answerText}”
+                          </div>
+                          {q.sequenceHint && (
+                            <div className="text-[#475569]">
+                              <strong>Why this step matters:</strong> {q.sequenceHint}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </button>
                   );
                 })}
@@ -797,6 +869,13 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
                 </p>
               </div>
 
+              <div className="bg-[#102538] border border-[#59c3b4] text-[#f4efe6] p-3 text-xs space-y-1">
+                <div className="font-mono-tabular font-bold text-[#59c3b4]">
+                  LEGAL SEQUENCE CHAIN ({clientCase.productLine})
+                </div>
+                <div className="text-[#e2e8f0]">{blueprint.keyStatuteChain}</div>
+              </div>
+
               <div className="space-y-2.5">
                 {shuffledComplianceSteps.map((step) => {
                   const doneIdx = completedStepIds.indexOf(step.id);
@@ -808,24 +887,31 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
                       type="button"
                       disabled={isDone}
                       onClick={() => handleComplianceStepClick(step.id)}
-                      className={`w-full text-left p-3.5 border transition-colors flex items-start justify-between gap-3 ${
+                      className={`w-full text-left p-3.5 border transition-colors flex flex-col gap-2 ${
                         isDone
                           ? 'bg-[#e6f4f1] border-[#0d7a6f] cursor-default'
                           : 'bg-white border-[#cbbda8] hover:border-[#1b2838] cursor-pointer'
                       }`}
                     >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-sm text-[#1b2530]">{step.label}</span>
-                          <span className="font-mono-tabular text-xs text-[#0d7a6f] font-semibold">
-                            {step.statuteRef}
-                          </span>
+                      <div className="flex items-start justify-between gap-3 w-full">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-sm text-[#1b2530]">{step.label}</span>
+                            <span className="font-mono-tabular text-xs text-[#0d7a6f] font-semibold">
+                              {step.statuteRef}
+                            </span>
+                          </div>
+                          <div className="text-xs text-[#334155]">{step.sublabel}</div>
                         </div>
-                        <div className="text-xs text-[#334155]">{step.sublabel}</div>
+                        <span className="font-mono-tabular text-xs font-bold shrink-0 text-[#0d7a6f]">
+                          {isDone ? `STEP ${doneIdx + 1} OK` : 'EXECUTE'}
+                        </span>
                       </div>
-                      <span className="font-mono-tabular text-xs font-bold shrink-0 text-[#0d7a6f]">
-                        {isDone ? `STEP ${doneIdx + 1} OK` : 'EXECUTE'}
-                      </span>
+                      {isDone && (
+                        <div className="bg-white/85 border border-[#a7d7ce] p-2.5 text-xs text-[#065f46] leading-relaxed">
+                          <strong>Why Florida / CMS requires this:</strong> {step.explanation}
+                        </div>
+                      )}
                     </button>
                   );
                 })}
@@ -853,7 +939,7 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
           {stage === 'CALCULATE_QUOTE' && (
             <div className="space-y-4">
               {clientCase.fplData && (
-                <div className="bg-[#1b2838] text-[#f4efe6] p-4 border border-[#3c4b5c] space-y-2">
+                <div className="bg-[#1b2838] text-[#f4efe6] p-4 border border-[#3c4b5c] space-y-2.5">
                   <div className="text-xs font-mono-tabular font-bold text-[#59c3b4]">
                     HEALTHSHERPA 2026 FPL &amp; APTC WORKSHEET
                   </div>
@@ -882,11 +968,14 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
                       <div className="font-bold text-sm">{clientCase.fplData.csrTier}</div>
                     </div>
                   </div>
+                  <div className="text-[11px] font-mono-tabular text-[#cbd5e1] pt-2 border-t border-[#334155]">
+                    Formula: SLCSP (${clientCase.fplData.slcspMonthly}/mo) − Max Expected Contribution (${clientCase.fplData.expectedContributionMonthly}/mo) = ${clientCase.fplData.estimatedAptcMonthly}/mo APTC
+                  </div>
                 </div>
               )}
 
               {clientCase.dimeData && (
-                <div className="bg-[#1b2838] text-[#f4efe6] p-4 border border-[#3c4b5c] space-y-2">
+                <div className="bg-[#1b2838] text-[#f4efe6] p-4 border border-[#3c4b5c] space-y-2.5">
                   <div className="text-xs font-mono-tabular font-bold text-[#59c3b4]">
                     IPIPELINE DIME NEEDS ANALYSIS WORKSHEET
                   </div>
@@ -921,6 +1010,91 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
                         ${clientCase.dimeData.totalNeed.toLocaleString()}
                       </div>
                     </div>
+                  </div>
+                  <div className="text-[11px] font-mono-tabular text-[#cbd5e1] pt-2 border-t border-[#334155]">
+                    Life Commission Math: (Monthly Prem × 12) × FYC% = Year-1 Total · Carriers advance ~75% (9-mo) at issue
+                  </div>
+                </div>
+              )}
+
+              {clientCase.productLine === 'ANNUITY' && (
+                <div className="bg-[#1b2838] text-[#f4efe6] p-4 border border-[#3c4b5c] space-y-2.5">
+                  <div className="text-xs font-mono-tabular font-bold text-[#e09f3e]">
+                    FIRELIGHT DFS-H1-1980 SUITABILITY &amp; LIQUIDITY WORKSHEET
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono-tabular">
+                    <div>
+                      <div className="text-[#94a3b8]">Proposed Deposit</div>
+                      <div className="font-bold text-sm text-[#f4efe6]">
+                        $
+                        {(
+                          clientCase.annuityData?.depositAmount ??
+                          clientCase.quoteOptions.find((q) => q.singlePremium)?.singlePremium ??
+                          0
+                        ).toLocaleString()}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[#94a3b8]">Outside Reserve</div>
+                      <div className="font-bold text-sm text-[#59c3b4]">
+                        {clientCase.annuityData
+                          ? `$${clientCase.annuityData.outsideLiquidReserve.toLocaleString()}`
+                          : facts.liquidNetWorth !== undefined
+                          ? `$${Math.max(
+                              0,
+                              facts.liquidNetWorth -
+                                (clientCase.quoteOptions.find((q) => q.singlePremium)?.singlePremium ?? 0)
+                            ).toLocaleString()}`
+                          : 'Verified'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[#94a3b8]">Client Horizon</div>
+                      <div className="font-bold text-sm text-[#e09f3e]">
+                        {clientCase.annuityData?.clientHorizonYears ?? facts.timeHorizonYears ?? '—'} yrs
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[#94a3b8]">Transfer / Tax Mode</div>
+                      <div className="font-bold text-xs">
+                        {clientCase.annuityData?.fundingMethodLabel ?? facts.fundsSource ?? 'Verified'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-[11px] font-mono-tabular text-[#cbd5e1] pt-2 border-t border-[#334155]">
+                    Annuity Rule: 100% of principal goes to work ($0 deducted) · Never exceed client horizon or drain emergency reserves
+                  </div>
+                </div>
+              )}
+
+              {clientCase.productLine === 'MEDICARE' && (
+                <div className="bg-[#1b2838] text-[#f4efe6] p-4 border border-[#3c4b5c] space-y-2.5">
+                  <div className="text-xs font-mono-tabular font-bold text-[#59c3b4]">
+                    SUNFIRE MEDICARE SUITABILITY &amp; FORMULARY WORKSHEET
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono-tabular">
+                    <div>
+                      <div className="text-[#94a3b8]">Parts A &amp; B / Group</div>
+                      <div className="font-bold text-xs text-[#f4efe6]">
+                        {clientCase.medicareData?.medicaidOrLisStatus ??
+                          (facts.medicarePartsAB ? 'Parts A & B Active' : 'Verify Entitlement')}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[#94a3b8]">Travel &amp; Network Scope</div>
+                      <div className="font-bold text-xs text-[#e09f3e]">
+                        {clientCase.medicareData?.travelScope ?? facts.travelAndDoctorsNote ?? 'Local FL'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[#94a3b8]">Providers &amp; Rx Check</div>
+                      <div className="font-bold text-xs text-[#59c3b4]">
+                        {clientCase.medicareData?.rxAndProviders ?? facts.travelAndDoctorsNote ?? 'Verified'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-[11px] font-mono-tabular text-[#cbd5e1] pt-2 border-t border-[#334155]">
+                    CMS Pay Math: ~$626 Initial-to-Medicare / ~$313 Renewal (90-day chargeback) · Medigap ~20% + $100 PDP
                   </div>
                 </div>
               )}
@@ -1057,11 +1231,11 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
               )}
 
               {selectedQuote && clientCase.clientPreferences && (
-                <div className="bg-[#f8f5ef] border border-[#1b2838] p-3.5 text-xs space-y-1.5">
+                <div className="bg-[#f8f5ef] border-2 border-[#1b2838] p-3.5 text-xs space-y-2">
                   <div className="font-mono-tabular font-bold text-[#1b2530]">
-                    SCORECARD COMPARISON: {selectedQuote.title}
+                    SUITABILITY CHECK: {selectedQuote.title}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#334155]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[#334155]">
                     <div>
                       <span className="text-[#5b6978]">Selected Cost:</span>{' '}
                       <strong className="font-mono-tabular text-[#1b2530]">
@@ -1074,9 +1248,21 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#5b6978]">Selected Structure:</span>{' '}
+                      <span className="text-[#5b6978]">Structure / Terms:</span>{' '}
                       <strong className="font-mono-tabular text-[#1b2530]">
                         {selectedQuote.deductibleOrSurrender}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#5b6978]">Client Priority:</span>{' '}
+                      <strong className="text-[#1b2530]">
+                        {clientCase.clientPreferences.benefitPriority}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#5b6978]">Horizon / Network:</span>{' '}
+                      <strong className="text-[#1b2530]">
+                        {clientCase.clientPreferences.horizonOrNetwork}
                       </strong>
                     </div>
                   </div>
@@ -1125,6 +1311,15 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
                 )}
               </div>
 
+              <div className="bg-[#102538] border border-[#59c3b4] text-[#f4efe6] p-3 text-xs space-y-1">
+                <div className="font-mono-tabular font-bold text-[#59c3b4]">
+                  CONTRACT PACKET RULE ({clientCase.productLine})
+                </div>
+                <p className="text-[#e2e8f0] leading-relaxed">
+                  Attach ONLY the forms triggered by this client’s facts. Conditional disclosures (like Replacement OIR-B2-312 / DFS-H1-1981 or HIV Consent F.S. §627.429) cause NIGO citations if attached when NOT triggered!
+                </p>
+              </div>
+
               {csrHint && (
                 <div className="bg-[#e6f4f1] border border-[#0d7a6f] p-3 text-xs text-[#065f46] font-semibold">
                   {csrHint}
@@ -1169,23 +1364,30 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
 
               {/* Interactive Software Validation Lock Step */}
               <div className="bg-[#f8f5ef] border border-[#cbbda8] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-xs text-[#1b2530]">
-                  <strong>Portal Status:</strong>{' '}
-                  {portalValidated ? (
-                    <span className="text-[#0d7a6f] font-bold">
-                      In Good Order (IGO) · Ready for Signature
-                    </span>
-                  ) : (
-                    <span className="text-[#9a3412] font-semibold">
-                      Validation Lock Required before Submission
-                    </span>
-                  )}
+                <div className="text-xs text-[#1b2530] space-y-0.5">
+                  <div>
+                    <strong>Portal Status:</strong>{' '}
+                    {portalValidated ? (
+                      <span className="text-[#0d7a6f] font-bold">
+                        In Good Order (IGO) · Ready for Signature
+                      </span>
+                    ) : (
+                      <span className="text-[#9a3412] font-semibold">
+                        Validation Lock Required before Submission
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-[#475569]">
+                    {portalValidated
+                      ? `Verified Agent NPN, Pre-Quote Gate, and ${checkedFormIds.length} attached packet form(s) ready for carrier/CMS submission.`
+                      : `Run ${platform.softwareName} IGO Check to lock Agent NPN, suitability, and attached disclosures before e-Signing.`}
+                  </div>
                 </div>
                 <button
                   type="button"
                   disabled={portalValidated}
                   onClick={handleRunPortalValidation}
-                  className="snes-btn bg-[#1b2838] text-[#59c3b4] px-3.5 py-2 min-h-[44px] w-full sm:w-auto text-xs font-bold whitespace-nowrap cursor-pointer"
+                  className="snes-btn bg-[#1b2838] text-[#59c3b4] px-3.5 py-2 min-h-[44px] w-full sm:w-auto text-xs font-bold whitespace-nowrap cursor-pointer shrink-0"
                 >
                   {portalValidated ? 'IGO Validated' : 'Run Portal IGO Check'}
                 </button>
@@ -1325,6 +1527,54 @@ export const DeskWorkflow: React.FC<DeskWorkflowProps> = ({
                 <p className="font-mono-tabular text-[#59c3b4] pt-2 border-t border-[#334155]">
                   {clientCase.realWorldMathNote}
                 </p>
+              </div>
+
+              {/* Complete 4-Step Contract Mastery Recap */}
+              <div className="bg-white border-2 border-[#cbbda8] p-4 space-y-2.5 text-xs">
+                <div className="font-mono-tabular font-bold text-[#1b2530] border-b border-[#e6dfd2] pb-1.5">
+                  CONTRACT COMPLETION RECEIPT · HOW THIS CASE WAS CLOSED
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="bg-[#f8f5ef] border border-[#e6dfd2] p-2.5">
+                    <div className="font-mono-tabular font-bold text-[#0d7a6f]">
+                      1. CIRCUMSTANCE DISCOVERED
+                    </div>
+                    <div className="text-[#1b2530] mt-0.5">
+                      {clientCase.circumstanceTag || clientCase.clientSituationSummary}
+                    </div>
+                  </div>
+                  <div className="bg-[#f8f5ef] border border-[#e6dfd2] p-2.5">
+                    <div className="font-mono-tabular font-bold text-[#0d7a6f]">
+                      2. STATUTORY GATES CLEARED
+                    </div>
+                    <div className="text-[#1b2530] mt-0.5 font-mono-tabular">
+                      {requiredComplianceSteps.map((s) => s.statuteRef).join(' -> ')}
+                    </div>
+                  </div>
+                  <div className="bg-[#f8f5ef] border border-[#e6dfd2] p-2.5">
+                    <div className="font-mono-tabular font-bold text-[#0d7a6f]">
+                      3. CONTRACT &amp; PAY MATH
+                    </div>
+                    <div className="text-[#1b2530] mt-0.5">
+                      {selectedQuote?.commissionRateLabel || finalRecord.chosenProductTitle}
+                    </div>
+                  </div>
+                  <div className="bg-[#f8f5ef] border border-[#e6dfd2] p-2.5">
+                    <div className="font-mono-tabular font-bold text-[#0d7a6f]">
+                      4. FILED FORMS &amp; FREE LOOK
+                    </div>
+                    <div className="text-[#1b2530] mt-0.5">
+                      {clientCase.legalForms
+                        .filter((f) => f.required)
+                        .map((f) => f.code)
+                        .join(', ')}{' '}
+                      ·{' '}
+                      {clientCase.freeLookDays
+                        ? `${clientCase.freeLookDays}-Day FL Free Look`
+                        : blueprint.freeLookSummary}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="flex justify-end pt-1">

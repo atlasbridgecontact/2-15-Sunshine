@@ -674,3 +674,187 @@ export const FIELD_MANUAL_SECTIONS = {
     },
   ],
 };
+
+export interface ContractBlueprintMeta {
+  headline: string;
+  keyStatuteChain: string;
+  freeLookSummary: string;
+  steps: {
+    stepNum: string;
+    title: string;
+    detail: string;
+  }[];
+}
+
+export function getContractBlueprint(
+  productLine: 'ACA' | 'LIFE' | 'ANNUITY' | 'MEDICARE'
+): ContractBlueprintMeta {
+  switch (productLine) {
+    case 'ACA':
+      return {
+        headline: 'ACA Marketplace Contract Lifecycle (HealthSherpa EDE)',
+        keyStatuteChain: '45 CFR §155.220 Consent -> OEP/SEP & 2026 FPL -> Silver CSR Fit -> Attestation',
+        freeLookSummary: 'Month-to-month binder activation (1st of month; Birth SEP retroactive to DOB)',
+        steps: [
+          {
+            stepNum: '01',
+            title: 'Tax Household & MAGI Discovery',
+            detail: 'Confirm tax household size, projected 2026 MAGI, employer offers (9.96% test), and OEP/SEP window.',
+          },
+          {
+            stepNum: '02',
+            title: 'CMS Consent -> FPL/Gap Check -> Review',
+            detail: 'Log CMS Consumer Consent BEFORE accessing FFM, watch <100% FL Medicaid Gap & >400% Cliff, then attest accuracy.',
+          },
+          {
+            stepNum: '03',
+            title: 'APTC Formula & Metal/CSR Match',
+            detail: 'APTC = SLCSP − Expected % Contribution. Under 250% FPL, Silver CSR upgrades plan value (73%/87%/94% AV).',
+          },
+          {
+            stepNum: '04',
+            title: 'Consent, DMI Proof & SBC Filing',
+            detail: 'Attach CMS-CONSENT, Eligibility Attestation, SBC, and SEP proof if outside Open Enrollment.',
+          },
+        ],
+      };
+    case 'LIFE':
+      return {
+        headline: 'Florida Life Insurance Contract Lifecycle (iPipeline XRAE + iGO)',
+        keyStatuteChain: 'DIME & XRAE Risk -> Rule 69O-151 Check -> F.S. §627.429 HIV -> Buyer’s Guide & Issue',
+        freeLookSummary: '14-Day Florida Free Look (30-Day Free Look on Replacements under Rule 69O-151)',
+        steps: [
+          {
+            stepNum: '01',
+            title: 'DIME Need & XRAE Field Underwriting',
+            detail: 'Size Debt/Income/Mortgage/Education, check sustainable budget, and screen nicotine/health in XRAE.',
+          },
+          {
+            stepNum: '02',
+            title: 'Replacement & Statutory Lab Gates',
+            detail: 'Check Rule 69O-151 (OIR-B2-312 if replacing), verify insurable interest, and collect F.S. §627.429 HIV Consent if labs are drawn.',
+          },
+          {
+            stepNum: '03',
+            title: 'Term vs. Permanent vs. GI Match',
+            detail: 'Match horizon (Term for temporary debt/kids, Whole Life for burial, Max-Funded IUL near MEC limit).',
+          },
+          {
+            stepNum: '04',
+            title: 'e-App Packet & Delivery Receipt',
+            detail: 'Attach FL Buyer’s Guide, HIPAA/MIB, HIV Consent (if lab-tested), or OIR-B2-312 (if replacing) + validate IGO.',
+          },
+        ],
+      };
+    case 'ANNUITY':
+      return {
+        headline: 'Florida Annuity Contract Lifecycle (Hexure FireLight + DTCC)',
+        keyStatuteChain: 'Reserves & Horizon -> DFS-H1-1980 First -> 1035/Rollover Tax Setup -> 21-Day Free Look',
+        freeLookSummary: '21-Day Florida Unconditional Free Look Refund (F.S. §626.99)',
+        steps: [
+          {
+            stepNum: '01',
+            title: 'Liquid Reserve & Horizon Discovery',
+            detail: 'Verify emergency cash outside the deposit, true time horizon, tax status (NQ vs. IRA/401k), and age 65+ needs.',
+          },
+          {
+            stepNum: '02',
+            title: 'DFS-H1-1980 BEFORE Recommending',
+            detail: 'F.S. §627.4554 mandates Suitability Profile FIRST, plus DFS-H1-1981 if replacing an existing annuity.',
+          },
+          {
+            stepNum: '03',
+            title: 'Surrender Match & Tax-Free Transfer',
+            detail: 'Never exceed client horizon, decline if liquid cash is unsafe, and pick 1035 Exchange or Direct Rollover.',
+          },
+          {
+            stepNum: '04',
+            title: 'Suitability, Buyer’s Guide & 21-Day Notice',
+            detail: 'Submit DFS-H1-1980 (+ 1981/1035/Rollover if triggered), Buyer’s Guide, and 21-Day Free Look via FireLight.',
+          },
+        ],
+      };
+    case 'MEDICARE':
+      return {
+        headline: 'Florida Medicare Contract Lifecycle (SunFire Matrix)',
+        keyStatuteChain: 'Parts A/B & Group Size -> AHIP + 48-Hr SOA -> Network & Rx Audit -> CMS Submit',
+        freeLookSummary: 'Medigap carries 30-Day FL Free Look; MA-PD carries 90-day CMS rapid disenrollment rule',
+        steps: [
+          {
+            stepNum: '01',
+            title: 'Parts A/B, Doctors, Rx & Work Size',
+            detail: 'Confirm Part A & B, employer size (>=20 vs <20), travel frequency, exact prescriptions, and Medicaid/LIS status.',
+          },
+          {
+            stepNum: '02',
+            title: 'AHIP + 48-Hr SOA + Formulary Gate',
+            detail: 'Verify annual AHIP cert, respect 48-Hour Scope of Appointment (SOA), and check doctors & Part D formulary.',
+          },
+          {
+            stepNum: '03',
+            title: 'MA-PD vs. Medigap G vs. D-SNP Fit',
+            detail: '$0 local HMO/PPO for budget/extras, Medigap G for nationwide/Mayo travelers, D-SNP for QMB Medicaid (never Medigap!).',
+          },
+          {
+            stepNum: '04',
+            title: 'SOA + Summary of Benefits Lock',
+            detail: 'Attach signed 48-hr SOA, Summary of Benefits (or Medigap Outline), confirm Part B continuation, and submit.',
+          },
+        ],
+      };
+  }
+}
+
+export const SPECIAL_CIRCUMSTANCES_GUIDE = [
+  {
+    line: 'ACA',
+    title: 'Florida <100% FPL Medicaid Coverage Gap',
+    rule: 'Florida did not expand Medicaid. Non-disabled childless adults under 100% FPL ($15,650) get $0 APTC—NEVER inflate MAGI to manufacture subsidies; refer to FQHCs.',
+  },
+  {
+    line: 'ACA',
+    title: '2026 Restored 400% FPL Subsidy Cliff',
+    rule: 'Enhanced subsidies expired Jan 1, 2026. Above 400% FPL ($62,600 single / $84,600 couple), APTC drops to $0. An HSA-eligible Bronze plan can help lower MAGI under the cliff.',
+  },
+  {
+    line: 'ACA',
+    title: 'Mixed Households (FL KidCare) & Family Glitch Fix',
+    rule: 'Children under 215% FPL route to FL KidCare (no ACA APTC). If an employee’s self-only job plan is <9.96% MAGI but family coverage exceeds 9.96%, spouse & kids qualify for APTC.',
+  },
+  {
+    line: 'ACA',
+    title: 'SEPs: Birth (Retroactive), Move (Prior MEC) & Age 26',
+    rule: 'Birth SEPs are retroactive to Date of Birth. Permanent Move SEPs require prior MEC within 60 days. Turning 26 allows applying up to 60 days BEFORE coverage ends.',
+  },
+  {
+    line: 'LIFE',
+    title: 'SBA Loans (Collateral Assignment) vs. Buy-Sell',
+    rule: 'For SBA loans, name family as beneficiary and give the bank a Collateral Assignment. For 2-partner Cross-Purchase Buy-Sells, each partner owns & is beneficiary on the other partner.',
+  },
+  {
+    line: 'LIFE',
+    title: 'Vaping/Cotinine, Term Conversion & GI vs. Level',
+    rule: 'Cotinine tests detect vapes & pouches (rate honestly!). Uninsurable clients can use Term Conversion with zero health questions. Home oxygen/CHF needs 2-yr Graded GI, while controlled diabetes gets Day-1 Level.',
+  },
+  {
+    line: 'ANNUITY',
+    title: 'DFS-H1-1980/1981, 1035 Exchanges & Direct Rollovers',
+    rule: 'Complete DFS-H1-1980 BEFORE recommending. Use DFS-H1-1981 for replacements (reject churning!). Use IRC §1035 for NQ annuities and Direct Rollover for 401(k)/IRAs to avoid 20% withholding.',
+  },
+  {
+    line: 'ANNUITY',
+    title: 'Age <59½ §72(q), RMD Waivers & MYGA Laddering',
+    rule: 'NQ withdrawals before 59½ face a 10% IRS §72(q) penalty on gains. Age 73+ IRAs need penalty-free RMD waivers. Staggered cash dates call for split MYGA ladders (e.g., 3-yr + 5-yr).',
+  },
+  {
+    line: 'MEDICARE',
+    title: 'Working-65 (>=20 vs. <20 Employees) & HSA Trap',
+    rule: '20+ employees = employer is primary (delay Part B AND Part A if contributing to an HSA!). Under 20 employees = Medicare is primary at 65 (MUST take Parts A & B in IEP!).',
+  },
+  {
+    line: 'MEDICARE',
+    title: 'D-SNP Anti-Duplication & 2026 $2,100 Part D Cap',
+    rule: 'NEVER sell Medigap to a full QMB Medicaid beneficiary (42 U.S.C. §1395ss)—use a $0 D-SNP. The $2,100 Part D OOP cap & M3P smoothing only apply to ON-FORMULARY drugs.',
+  },
+];
+

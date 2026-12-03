@@ -1,6 +1,10 @@
 import { ClientCase } from '../types/game';
+import { EXTRA_ACA_CASES } from './extraAcaCases';
+import { EXTRA_LIFE_CASES } from './extraLifeCases';
+import { EXTRA_ANNUITY_CASES } from './extraAnnuityCases';
+import { EXTRA_MEDICARE_CASES } from './extraMedicareCases';
 
-export const CLIENT_CASES: ClientCase[] = [
+const BASE_CLIENT_CASES: ClientCase[] = [
   {
     id: 'aca-tampa-gig',
     name: 'Mateo Alvarez',
@@ -2430,4 +2434,12 @@ export const CLIENT_CASES: ClientCase[] = [
     realWorldMathNote:
       'VA Commission Math: $180,000 x 5.00% = $9,000 gross commission (split with broker-dealer in real life, though agency gross shown here).',
   },
+];
+
+export const CLIENT_CASES: ClientCase[] = [
+  ...BASE_CLIENT_CASES,
+  ...EXTRA_ACA_CASES,
+  ...EXTRA_LIFE_CASES,
+  ...EXTRA_ANNUITY_CASES,
+  ...EXTRA_MEDICARE_CASES,
 ];

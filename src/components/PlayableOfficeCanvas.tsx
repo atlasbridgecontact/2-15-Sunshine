@@ -687,13 +687,19 @@ export const PlayableOfficeCanvas: React.FC<PlayableOfficeCanvasProps> = ({
     <div className="h-full flex flex-col gap-2.5 sm:gap-3 min-h-0">
       {/* Top Roam Status Bar */}
       <div className="snes-frame px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 text-xs sm:text-sm min-w-0">
+        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm min-w-0">
           <Footprints className="w-4 h-4 text-[#59c3b4] shrink-0" />
           <span className="font-semibold text-[#f4efe6] leading-snug">
             {officePhase === 'CELEBRATING'
               ? celebrationData?.label || 'Transaction Complete!'
               : promptText}
           </span>
+          {officePhase === 'ROAMING' && (
+            <span className="px-2 py-0.5 bg-[#102533] border border-[#3c4b5c] font-mono-tabular text-[11px] font-semibold text-[#59c3b4] shrink-0">
+              {client.productLine}
+              {client.circumstanceTag ? ` · ${client.circumstanceTag}` : ` · ${client.difficulty}`}
+            </span>
+          )}
         </div>
 
         <div className="hidden sm:flex items-center gap-2 shrink-0">

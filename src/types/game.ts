@@ -174,6 +174,8 @@ export interface ClientCase {
   legalForms: LegalFormOption[];
   idealTakeaway: string;
   realWorldMathNote: string;
+  circumstanceTag?: string;
+  freeLookDays?: number;
   fplData?: {
     householdSize: number;
     magi: number;
@@ -190,6 +192,19 @@ export interface ClientCase {
     mortgage: number;
     education: number;
     totalNeed: number;
+  };
+  annuityData?: {
+    depositAmount: number;
+    outsideLiquidReserve: number;
+    clientHorizonYears: number;
+    taxType: string;
+    fundingMethodLabel: string;
+  };
+  medicareData?: {
+    partsABActive: boolean;
+    travelScope: string;
+    rxAndProviders: string;
+    medicaidOrLisStatus: string;
   };
 }
 

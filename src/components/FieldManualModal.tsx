@@ -1,25 +1,32 @@
 import React, { useState } from 'react';
-import { BookOpen, Calculator, FileText, Scale, X } from 'lucide-react';
+import { BookOpen, Calculator, FileText, Layers, Scale, X } from 'lucide-react';
 import {
   calculate2026AcaSubsidy,
   FIELD_MANUAL_SECTIONS,
   get2026MagiBenefitTiers,
+  getContractBlueprint,
   getFloridaFpl100,
+  SPECIAL_CIRCUMSTANCES_GUIDE,
 } from '../data/floridaRegulations';
 
 interface FieldManualModalProps {
   onClose: () => void;
 }
 
-type ManualTab = 'ORDER' | 'FPL' | 'COMMISSIONS' | 'STATUTES';
+type ManualTab = 'ORDER' | 'SCENARIOS' | 'FPL' | 'COMMISSIONS' | 'STATUTES';
 
 export const FieldManualModal: React.FC<FieldManualModalProps> = ({ onClose }) => {
   const [tab, setTab] = useState<ManualTab>('ORDER');
   const [hhSize, setHhSize] = useState<number>(1);
   const [magi, setMagi] = useState<number>(28000);
+  const [scenarioFilter, setScenarioFilter] = useState<'ALL' | 'ACA' | 'LIFE' | 'ANNUITY' | 'MEDICARE'>('ALL');
 
   const calc = calculate2026AcaSubsidy(hhSize, magi);
   const magiTiers = get2026MagiBenefitTiers(hhSize);
+  const filteredScenarios =
+    scenarioFilter === 'ALL'
+      ? SPECIAL_CIRCUMSTANCES_GUIDE
+      : SPECIAL_CIRCUMSTANCES_GUIDE.filter((item) => item.line === scenarioFilter);
 
   return (
     <div className="fixed inset-0 z-50 bg-[#090e14]/85 flex items-center justify-center p-2 sm:p-4">
@@ -55,6 +62,18 @@ export const FieldManualModal: React.FC<FieldManualModalProps> = ({ onClose }) =
           >
             <Scale className="w-3.5 h-3.5" />
             <span>Order of Operations</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('SCENARIOS')}
+            className={`px-3.5 py-2 min-h-[42px] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer border ${
+              tab === 'SCENARIOS'
+                ? 'bg-[#1b2838] text-[#f4efe6] border-[#1b2838]'
+                : 'bg-[#f4efe6] text-[#1b2530] border-[#bfb29d] hover:bg-white'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>Special Circumstances</span>
           </button>
           <button
             type="button"
@@ -100,6 +119,48 @@ export const FieldManualModal: React.FC<FieldManualModalProps> = ({ onClose }) =
               <p className="text-[#334155]">
                 In Florida, executing disclosures and suitability checks <strong>out of sequence</strong> is one of the fastest ways to fail a DFS or CMS audit. Your agency routes through <strong>PSM Brokerage</strong> (ACA HealthSherpa EDE &amp; Senior SunFire Matrix) and <strong>Gordon Marketing</strong> (Private Health, Life iPipeline &amp; Annuities FireLight):
               </p>
+
+              {/* 4-Stage Contract Completion Blueprints */}
+              <div className="bg-[#f4efe6] border border-[#cbbda8] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold text-[#1b2530] text-sm">
+                    End-to-End Contract Completion Blueprint (All 4 Lines)
+                  </h3>
+                  <span className="font-mono-tabular text-[11px] font-semibold text-[#0d7a6f]">
+                    1 Discovery → 2 Gate → 3 Math/Fit → 4 Forms &amp; Free Look
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {(['ACA', 'LIFE', 'ANNUITY', 'MEDICARE'] as const).map((line) => {
+                    const bp = getContractBlueprint(line);
+                    return (
+                      <div key={line} className="bg-white border border-[#cbbda8] p-3 space-y-2 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[#1b2530]">{bp.headline}</span>
+                          <span className="px-1.5 py-0.5 bg-[#1b2838] text-[#f4efe6] font-mono-tabular text-[10px] font-bold shrink-0">
+                            {line}
+                          </span>
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#0d7a6f] font-semibold">
+                          {bp.keyStatuteChain}
+                        </div>
+                        <div className="space-y-1">
+                          {bp.steps.map((st) => (
+                            <div key={st.stepNum} className="text-[#2b3744]">
+                              <span className="font-mono-tabular font-bold text-[#1b2530]">{st.stepNum}.</span>{' '}
+                              <strong>{st.title}:</strong> {st.detail}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="pt-1.5 border-t border-[#ece5d9] text-[11px] text-[#5b6978]">
+                          <strong>Free Look / Binder Rule:</strong> {bp.freeLookSummary}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {FIELD_MANUAL_SECTIONS.orderOfOps.map((item) => (
                   <div key={item.line} className="bg-white border border-[#cbbda8] p-4 space-y-2.5">
@@ -114,6 +175,56 @@ export const FieldManualModal: React.FC<FieldManualModalProps> = ({ onClose }) =
                         <li key={s}>{s}</li>
                       ))}
                     </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'SCENARIOS' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs sm:text-sm text-[#334155]">
+                  High-yield Florida &amp; Federal edge cases you will encounter across ACA SEPs, Life underwriting, Annuity tax rules, and Medicare coordination:
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(['ALL', 'ACA', 'LIFE', 'ANNUITY', 'MEDICARE'] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setScenarioFilter(f)}
+                      className={`px-2.5 py-1 text-xs font-mono-tabular font-semibold border cursor-pointer ${
+                        scenarioFilter === f
+                          ? 'bg-[#1b2838] text-[#f4efe6] border-[#1b2838]'
+                          : 'bg-white text-[#1b2530] border-[#cbbda8] hover:bg-[#f4efe6]'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                {filteredScenarios.map((item) => (
+                  <div key={item.title} className="bg-white border border-[#cbbda8] p-3.5 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm text-[#1b2530]">{item.title}</span>
+                      <span
+                        className={`px-2 py-0.5 font-mono-tabular text-[10px] font-bold border shrink-0 ${
+                          item.line === 'ACA'
+                            ? 'bg-[#e6f7f4] text-[#0d7a6f] border-[#0d7a6f]'
+                            : item.line === 'LIFE'
+                            ? 'bg-[#eff6ff] text-[#1d4ed8] border-[#1d4ed8]'
+                            : item.line === 'ANNUITY'
+                            ? 'bg-[#fffbeb] text-[#b45309] border-[#b45309]'
+                            : 'bg-[#f0fdfa] text-[#0f766e] border-[#0f766e]'
+                        }`}
+                      >
+                        {item.line}
+                      </span>
+                    </div>
+                    <p className="text-[#334155] leading-relaxed">{item.rule}</p>
                   </div>
                 ))}
               </div>

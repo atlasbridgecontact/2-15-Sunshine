@@ -64,7 +64,7 @@ function hydrateAgency(raw: Partial<AgencyState>): AgencyState {
   };
 }
 
-function pickNextClient(agency: AgencyState): ClientCase {
+function pickNextClient(agency: AgencyState, lastClient?: ClientCase | null): ClientCase {
   const cal = getCalendarInfo(agency.month);
   const eligible = CLIENT_CASES.filter((c) => {
     const hasCert = agency.unlockedCerts.includes(c.requiresCert);
@@ -74,13 +74,33 @@ function pickNextClient(agency: AgencyState): ClientCase {
     return true;
   });
 
-  const unseen = eligible.filter((c) => !agency.completedCaseIds.includes(c.id));
-  const pool = unseen.length > 0 ? unseen : eligible;
-  const fallbackPool =
-    pool.length > 0 ? pool : CLIENT_CASES.filter((c) => c.requiresCert === 'LIFE_CARRIERS');
+  const basePool =
+    eligible.length > 0 ? eligible : CLIENT_CASES.filter((c) => c.requiresCert === 'LIFE_CARRIERS');
 
-  const idx = agency.totalCasesCompleted % fallbackPool.length;
-  return fallbackPool[idx];
+  const unseen = basePool.filter((c) => !agency.completedCaseIds.includes(c.id));
+  let pool = unseen.length > 0 ? unseen : basePool;
+
+  // Avoid repeating the same client back-to-back
+  if (lastClient && pool.length > 1) {
+    const notSame = pool.filter((c) => c.id !== lastClient.id);
+    if (notSame.length > 0) pool = notSame;
+  }
+
+  // Rotate product lines so the user experiences diverse contracts rather than runs of one type
+  if (lastClient && pool.length > 1) {
+    const differentLine = pool.filter((c) => c.productLine !== lastClient.productLine);
+    if (differentLine.length > 0) pool = differentLine;
+  }
+
+  // Gently prioritize Standard cases on the very first 2 appointments
+  if (agency.totalCasesCompleted < 2) {
+    const standardOnly = pool.filter((c) => c.difficulty === 'Standard');
+    if (standardOnly.length > 0) pool = standardOnly;
+  }
+
+  // Spread across all matching clients deterministically by cases completed + month
+  const idx = (agency.totalCasesCompleted * 7 + agency.month * 3) % pool.length;
+  return pool[idx];
 }
 
 export default function App() {
@@ -159,7 +179,7 @@ export default function App() {
     if (!muted && bgmOn) snesAudio.startBgmLoop();
     setAgency(savedAgency);
     setMonthRecords([]);
-    setActiveClient(pickNextClient(savedAgency));
+    setActiveClient(pickNextClient(savedAgency, null));
     setOfficePhase('ROAMING');
     setCelebrationData(null);
     setPendingNextAgency(null);
@@ -255,7 +275,7 @@ export default function App() {
       setOfficePhase('ROAMING');
       setScreen('MONTH_END');
     } else {
-      setActiveClient(pickNextClient(current));
+      setActiveClient((prev) => pickNextClient(current, prev));
       setOfficePhase('ROAMING');
     }
   }, [officePhase, pendingNextAgency, agency]);
@@ -287,7 +307,7 @@ export default function App() {
       return;
     }
 
-    setActiveClient(pickNextClient(nextAgency));
+    setActiveClient((prev) => pickNextClient(nextAgency, prev));
     setOfficePhase('ROAMING');
     setScreen('PLAYING');
   };
